@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>DISASTER 360</title>
+
+<!-- Leaflet Map -->
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    background:#f3f6fa;
+    color:#17202a;
+}
+
+/* HEADER */
+header{
+    background:linear-gradient(135deg,#b30000,#e63946);
+    color:white;
+    padding:15px 5%;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    position:sticky;
+    top:0;
+    z-index:1000;
+    box-shadow:0 3px 12px rgba(0,0,0,.25);
+}
+
+.logo{
+    font-size:24px;
+    font-weight:bold;
+}
+
+.logo span{
+    color:#ffd166;
+}
+
+nav a{
+    color:white;
+    text-decoration:none;
+    margin-left:20px;
+    font-weight:bold;
+}
+
+/* HERO */
+.hero{
+    background:
+    linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,.55)),
+    url("https://images.unsplash.com/photo-1500530855697-b586d89ba3ee");
+    background-size:cover;
+    background-position:center;
+    color:white;
+    text-align:center;
+    padding:75px 20px;
+}
+
+.hero h1{
+    font-size:48px;
+    margin-bottom:15px;
+}
+
+.hero p{
+    font-size:19px;
+    margin-bottom:25px;
+}
+
+.sos{
+    background:#ff0000;
+    color:white;
+    border:0;
+    padding:17px 35px;
+    border-radius:50px;
+    font-size:20px;
+    font-weight:bold;
+    cursor:pointer;
+    box-shadow:0 0 20px rgba(255,0,0,.6);
+}
+
+.sos:hover{
+    transform:scale(1.05);
+}
+
+/* DASHBOARD */
+.container{
+    width:92%;
+    max-width:1400px;
+    margin:30px auto;
+}
+
+.section-title{
+    text-align:center;
+    margin:30px 0 20px;
+    font-size:30px;
+}
+
+/* CARDS */
+.cards{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+    gap:20px;
+}
+
+.card{
+    background:white;
+    padding:25px;
+    border-radius:15px;
+    text-align:center;
+    box-shadow:0 5px 18px rgba(0,0,0,.1);
+    border-top:5px solid #d90429;
+}
+
+.card .number{
+    font-size:38px;
+    font-weight:bold;
+    margin-bottom:8px;
+}
+
+/* MAP */
+.map-box{
+    background:white;
+    padding:15px;
+    border-radius:15px;
+    box-shadow:0 5px 18px rgba(0,0,0,.1);
+}
+
+#map{
+    height:550px;
+    border-radius:12px;
+}
+
+/* FILTER */
+.filters{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-bottom:20px;
+    justify-content:center;
+}
+
+.filters button{
+    border:0;
+    padding:12px 18px;
+    border-radius:25px;
+    cursor:pointer;
+    background:#17202a;
+    color:white;
+}
+
+.filters button:hover{
+    background:#d90429;
+}
+
+.search{
+    width:100%;
+    max-width:500px;
+    display:block;
+    margin:0 auto 20px;
+    padding:14px;
+    border:1px solid #ccc;
+    border-radius:10px;
+    font-size:16px;
+}
+
+/* LIST */
+.list-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+    gap:20px;
+}
+
+.location-card{
+    background:white;
+    border-radius:15px;
+    padding:20px;
+    box-shadow:0 4px 15px rgba(0,0,0,.1);
+    position:relative;
+}
+
+.location-card h3{
+    margin-bottom:10px;
+}
+
+.location-card p{
+    margin:7px 0;
+}
+
+.status{
+    display:inline-block;
+    padding:7px 12px;
+    border-radius:20px;
+    font-size:13px;
+    font-weight:bold;
+    margin-top:8px;
+}
+
+.available{
+    background:#d8f3dc;
+    color:#16803c;
+}
+
+.full{
+    background:#ffd6d6;
+    color:#b00020;
+}
+
+.warning{
+    background:#fff0c2;
+    color:#9a6500;
+}
+
+.call{
+    display:inline-block;
+    margin-top:12px;
+    padding:10px 15px;
+    background:#0066ff;
+    color:white;
+    border-radius:8px;
+    text-decoration:none;
+}
+
+/* NOTICE */
+.notice{
+    margin:20px 0;
+    padding:18px;
+    border-radius:12px;
+    background:#fff3cd;
+    border-left:7px solid #ff9800;
+    font-weight:bold;
+}
+
+.full-notice{
+    background:#ffe0e0;
+    border-left-color:#e00000;
+    color:#9b0000;
+}
+
+/* FOOTER */
+footer{
+    background:#17202a;
+    color:white;
+    text-align:center;
+    padding:30px;
+    margin-top:50px;
+}
+
+@media(max-width:700px){
+    .hero h1{
+        font-size:34px;
+    }
+
+    nav{
+        display:none;
+    }
+
+    #map{
+        height:400px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<header>
+    <div class="logo">🚨 DISASTER <span>360</span></div>
+
+    <nav>
+        <a href="#home">Home</a>
+        <a href="#mapSection">Live Map</a>
+        <a href="#services">Services</a>
+        <a href="#camps">Relief Camps</a>
+    </nav>
+</header>
+
+
+<!-- HERO -->
+<section class="hero" id="home">
+
+    <h1>DISASTER 360</h1>
+
+    <p>
+        Smart Disaster Response & Emergency Management Platform
+    </p>
+
+    <button class="sos" onclick="emergencySOS()">
+        🚨 EMERGENCY SOS
+    </button>
+
+</section>
+
+
+<div class="container">
+
+<!-- NOTICE -->
+<div id="noticeArea"></div>
+
+
+<!-- DASHBOARD -->
+<h2 class="section-title">📊 Emergency Dashboard</h2>
+
+<div class="cards">
+
+<div class="card">
+    <div class="number" id="medicalCount">0</div>
+    <h3>🏥 Medical Camps</h3>
+    <p>Medical assistance locations</p>
+</div>
+
+<script>
+let count = 0;
+const target = 10000;
+const medicalCount = document.getElementById("medicalCount");
+
+const timer = setInterval(() => {
+    count += 100;
+
+    if (count >= target) {
+        count = target;
+        clearInterval(timer);
+    }
+
+    medicalCount.textContent = count + "+";
+}, 20);
+</script>
+
+<div class="card">
+    <div class="number" id="foodCount">0</div>
+    <h3>🍲 Food Points</h3>
+    <p>Food distribution centers</p>
+</div>
+
+<script>
+let foodCount = 0;
+const foodTarget = 18000;
+const foodCounter = document.getElementById("foodCount");
+
+const foodTimer = setInterval(() => {
+    foodCount += 100;
+
+    if (foodCount >= foodTarget) {
+        foodCount = foodTarget;
+        clearInterval(foodTimer);
+    }
+
+    foodCounter.textContent = foodCount + "+";
+}, 20);
+</script>
+
+<div class="card">
+    <div class="number" id="rescueCount">0</div>
+    <h3>🚒 Rescue Teams</h3>
+    <p>Emergency response teams</p>
+</div>
+
+<script>
+let rescueCount = 0;
+const rescueTarget = 50000;
+const rescueCounter = document.getElementById("rescueCount");
+
+const rescueTimer = setInterval(() => {
+    rescueCount += 100;
+
+    if (rescueCount >= rescueTarget) {
+        rescueCount = rescueTarget;
+        clearInterval(rescueTimer);
+    }
+
+    rescueCounter.textContent = rescueCount + "+";
+}, 20);
+</script>
+
+<div class="card">
+    <div class="number" id="reliefCount">0</div>
+    <h3>🏕️ Relief Camps</h3>
+    <p>Emergency shelter locations</p>
+</div>
+
+<script>
+let reliefCount = 0;
+const reliefTarget = 100000;
+const reliefCounter = document.getElementById("reliefCount");
+
+const reliefTimer = setInterval(() => {
+    reliefCount += 1000;
+
+    if (reliefCount >= reliefTarget) {
+        reliefCount = reliefTarget;
+        clearInterval(reliefTimer);
+    }
+
+    reliefCounter.textContent = reliefCount + "+";
+}, 50);
+</script>
+
+</div>
+
+
+<!-- MAP -->
+<h2 class="section-title" id="mapSection">
+    🇮🇳 India Live Disaster Map
+</h2>
+
+<div class="map-box">
+
+    <div class="filters">
+
+        <button onclick="showAll()">🌍 All</button>
+
+        <button onclick="filterMap('medical')">
+            🏥 Medical
+        </button>
+
+        <button onclick="filterMap('food')">
+            🍲 Food
+        </button>
+
+        <button onclick="filterMap('rescue')">
+            🚒 Rescue
+        </button>
+
+        <button onclick="filterMap('relief')">
+            🏕️ Relief
+        </button>
+
+        <button onclick="getLocation()">
+            📍 My Location
+        </button>
+
+    </div>
+
+    <div id="map"></div>
+
+</div>
+
+
+<!-- LOCATION LIST -->
+<h2 class="section-title" id="services">
+    📍 Emergency Service Locations
+</h2>
+
+<input
+    class="search"
+    type="text"
+    id="search"
+    placeholder="🔎 Search city, camp, food point, rescue team..."
+    onkeyup="searchLocations()"
+>
+
+<div class="filters">
+
+    <button onclick="showList('all')">All</button>
+    <button onclick="showList('medical')">Medical Camps</button>
+    <button onclick="showList('food')">Food Points</button>
+    <button onclick="showList('rescue')">Rescue Teams</button>
+    <button onclick="showList('relief')">Relief Camps</button>
+
+</div>
+
+<div class="list-grid" id="locationList"></div>
+
+
+<!-- RELIEF CAMP -->
+<h2 class="section-title" id="camps">
+    🏕️ Relief Camp Capacity
+</h2>
+
+<div class="list-grid" id="campList"></div>
+
+</div>
+
+
+<footer>
+
+    <h2>🚨 DISASTER 360</h2>
+
+    <p>
+        Smart Disaster Management Platform
+    </p>
+
+    <p>
+        Prepare • Protect • Respond • Recover
+    </p>
+
+</footer>
+
+
+<!-- LEAFLET -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+/* ================================
+   DISASTER DATA
+================================ */
+
+const locations = [
+
+/* MEDICAL */
+{
+    type:"medical",
+    name:"Chennai Emergency Medical Camp",
+    city:"Chennai",
+    state:"Tamil Nadu",
+    lat:13.0827,
+    lng:80.2707,
+    phone:"108",
+    status:"AVAILABLE"
+},
+
+{
+    type:"medical",
+    name:"Coimbatore Medical Camp",
+    city:"Coimbatore",
+    state:"Tamil Nadu",
+    lat:11.0168,
+    lng:76.9558,
+    phone:"108",
+    status:"AVAILABLE"
+},
+
+{
+    type:"medical",
+    name:"Bengaluru Emergency Medical Camp",
+    city:"Bengaluru",
+    state:"Karnataka",
+    lat:12.9716,
+    lng:77.5946,
+    phone:"108",
+    status:"AVAILABLE"
+},
+
+{
+    type:"medical",
+    name:"Delhi Emergency Medical Camp",
+    city:"Delhi",
+    state:"Delhi",
+    lat:28.6139,
+    lng:77.2090,
+    phone:"112",
+    status:"AVAILABLE"
+},
+
+/* FOOD */
+{
+    type:"food",
+    name:"Chennai Food Distribution Point",
+    city:"Chennai",
+    state:"Tamil Nadu",
+    lat:13.0674,
+    lng:80.2376,
+    phone:"112",
+    status:"AVAILABLE"
+},
+
+{
+    type:"food",
+    name:"Madurai Food Point",
+    city:"Madurai",
+    state:"Tamil Nadu",
+    lat:9.9252,
+    lng:78.1198,
+    phone:"112",
+    status:"AVAILABLE"
+},
+
+{
+    type:"food",
+    name:"Hyderabad Food Distribution Center",
+    city:"Hyderabad",
+    state:"Telangana",
+    lat:17.3850,
+    lng:78.4867,
+    phone:"112",
+    status:"AVAILABLE"
+},
+
+/* RESCUE */
+{
+    type:"rescue",
+    name:"Tamil Nadu Rescue Team",
+    city:"Chennai",
+    state:"Tamil Nadu",
+    lat:13.0418,
+    lng:80.2341,
+    phone:"112",
+    status:"ACTIVE"
+},
+
+{
+    type:"rescue",
+    name:"Karnataka Rescue Team",
+    city:"Bengaluru",
+    state:"Karnataka",
+    lat:12.9352,
+    lng:77.6245,
+    phone:"112",
+    status:"ACTIVE"
+},
+
+{
+    type:"rescue",
+    name:"Kerala Rescue Team",
+    city:"Kochi",
+    state:"Kerala",
+    lat:9.9312,
+    lng:76.2673,
+    phone:"112",
+    status:"ACTIVE"
+},
+
+/* RELIEF CAMPS */
+{
+    type:"relief",
+    name:"Chennai Central Relief Camp",
+    city:"Chennai",
+    state:"Tamil Nadu",
+    lat:13.0827,
+    lng:80.2707,
+    capacity:500,
+    occupied:350,
+    phone:"112"
+},
+
+{
+    type:"relief",
+    name:"Madurai Relief Camp",
+    city:"Madurai",
+    state:"Tamil Nadu",
+    lat:9.9252,
+    lng:78.1198,
+    capacity:300,
+    occupied:300,
+    phone:"112"
+},
+
+{
+    type:"relief",
+    name:"Bengaluru Relief Camp",
+    city:"Bengaluru",
+    state:"Karnataka",
+    lat:12.9716,
+    lng:77.5946,
+    capacity:400,
+    occupied:180,
+    phone:"112"
+},
+
+{
+    type:"relief",
+    name:"Kolkata Relief Camp",
+    city:"Kolkata",
+    state:"West Bengal",
+    lat:22.5726,
+    lng:88.3639,
+    capacity:250,
+    occupied:250,
+    phone:"112"
+},
+/* ================================
+   MORE MEDICAL CAMPS
+================================ */
+
+{
+    type:"medical",
+    name:"Mumbai Emergency Medical Camp",
+    city:"Mumbai",
+    state:"Maharashtra",
+    lat:19.0760,
+    lng:72.8777,
+    phone:"112",
+    status:"AVAILABLE"
+},
+
+{
+    type:"medical",
+    name:"Pune Emergency Medical Camp",
+    city:"Pune",
+    state:"Maharashtra",
+    lat:18.5204,
+    lng:73.8567,
+    phone:"112",
+    status:"AVAILABLE"
+},
+
+{
+    type:"medical",
+    name:"Ahmedabad Medical Camp",
+    city:"Ahmedabad",
+    state:"Gujarat",
+    lat:23.0225,
+    lng:72.5714,
+    phone:"112",
+    status:"AVAILABLE"
+},
+
+{
+    type:"medical",
+    name:"Jaipur Medical Camp",
+    city:"Jaipur",
+    state:"Rajasthan",
+    lat:26.9124,
+    lng:75.7873,
+    phone:"112",
+    status:"AVAILABLE"
+},
+
+{
+    type:"medical",
+    name:"Lucknow Emergency Medical Camp",
+    city:"Lucknow",
+    state:"Uttar Pradesh",
+    lat:26.8467,
+    lng:80.9462,
+    phone:"112",
+    status:"AVAILABLE"
+},
+
+{
+    type:"medical",
+    name:"Bhopal Medical Camp",
+    city:"Bhopal",
+    state:"Madhya Pradesh",
+    lat:23.2599,
+    lng:77.4126,
+    phone:"112",
+    status:"AVAILABLE"
+},
+
+{
+    type:"medical",
+    name:"Bhubaneswar Medical Camp",
+    city:"Bhubaneswar",
+    state:"Odisha",
+    lat:20.2961,
+    lng:85.8245,
+    phone:"112",
+    status:"AVAILABLE"
+},
+
+/* ================================
+   MORE FOOD POINTS
+================================ */
+
+{
+    type:"food",
+    name:"Mumbai Food Distribution Point",
+    city:"Mumbai",
+    state:"Maharashtra",
+    lat:19.0760,
+    lng:72.8777,
+    phone:"112",
+    status:"AVAILABLE"
+},
+
+{
+    type:"food",
+    name:"Pune Food Distribution Point",
+    city:"Pune",
+    state:"Maharashtra",
+    lat:18.5204,
+    lng:73.8567,
+    phone:"112",
+    status:"AVAILABLE"
+},
+
+{
+    type:"food",
+    name:"Ahmedabad Food Point",
+    city:"Ahmedabad",
+    state:"Gujarat",
+    lat:23.0225,
+    lng:72.5714,
+    phone:"112",
+    status:"AVAILABLE"
+},
+
+{
+    type:"food",
+    name:"Jaipur Food Distribution Center",
+    city:"Jaipur",
+    state:"Rajasthan",
+    lat:26.9124,
+    lng:75.7873,
+    phone:"112",
+    status:"AVAILABLE"
+},
+
+{
+    type:"food",
+    name:"Lucknow Food Point",
+    city:"Lucknow",
+    state:"Uttar Pradesh",
+    lat:26.8467,
+    lng:80.9462,
+    phone:"112",
+    status:"AVAILABLE"
+},
+
+/* ================================
+   MORE RESCUE TEAMS
+================================ */
+
+{
+    type:"rescue",
+    name:"Maharashtra Rescue Team",
+    city:"Mumbai",
+    state:"Maharashtra",
+    lat:19.0760,
+    lng:72.8777,
+    phone:"112",
+    status:"ACTIVE"
+},
+
+{
+    type:"rescue",
+    name:"Telangana Rescue Team",
+    city:"Hyderabad",
+    state:"Telangana",
+    lat:17.3850,
+    lng:78.4867,
+    phone:"112",
+    status:"ACTIVE"
+},
+
+{
+    type:"rescue",
+    name:"Rajasthan Rescue Team",
+    city:"Jaipur",
+    state:"Rajasthan",
+    lat:26.9124,
+    lng:75.7873,
+    phone:"112",
+    status:"ACTIVE"
+},
+
+{
+    type:"rescue",
+    name:"Gujarat Rescue Team",
+    city:"Ahmedabad",
+    state:"Gujarat",
+    lat:23.0225,
+    lng:72.5714,
+    phone:"112",
+    status:"ACTIVE"
+},
+
+{
+    type:"rescue",
+    name:"Uttar Pradesh Rescue Team",
+    city:"Lucknow",
+    state:"Uttar Pradesh",
+    lat:26.8467,
+    lng:80.9462,
+    phone:"112",
+    status:"ACTIVE"
+},
+
+{
+    type:"rescue",
+    name:"Odisha Rescue Team",
+    city:"Bhubaneswar",
+    state:"Odisha",
+    lat:20.2961,
+    lng:85.8245,
+    phone:"112",
+    status:"ACTIVE"
+},
+
+
+{
+    type:"relief",
+    name:"Mumbai Emergency Relief Camp",
+    city:"Mumbai",
+    state:"Maharashtra",
+    lat:19.0760,
+    lng:72.8777,
+    capacity:600,
+    occupied:420,
+    phone:"112"
+},
+
+{
+    type:"relief",
+    name:"Pune Emergency Relief Camp",
+    city:"Pune",
+    state:"Maharashtra",
+    lat:18.5204,
+    lng:73.8567,
+    capacity:500,
+    occupied:250,
+    phone:"112"
+},
+
+{
+    type:"relief",
+    name:"Ahmedabad Relief Camp",
+    city:"Ahmedabad",
+    state:"Gujarat",
+    lat:23.0225,
+    lng:72.5714,
+    capacity:450,
+    occupied:300,
+    phone:"112"
+},
+
+{
+    type:"relief",
+    name:"Jaipur Relief Camp",
+    city:"Jaipur",
+    state:"Rajasthan",
+    lat:26.9124,
+    lng:75.7873,
+    capacity:350,
+    occupied:200,
+    phone:"112"
+},
+
+{
+    type:"relief",
+    name:"Lucknow Relief Camp",
+    city:"Lucknow",
+    state:"Uttar Pradesh",
+    lat:26.8467,
+    lng:80.9462,
+    capacity:700,
+    occupied:500,
+    phone:"112"
+},
+
+{
+    type:"relief",
+    name:"Bhubaneswar Relief Camp",
+    city:"Bhubaneswar",
+    state:"Odisha",
+    lat:20.2961,
+    lng:85.8245,
+    capacity:400,
+    occupied:150,
+    phone:"112"
+}
+
+];
+
+
+/* ================================
+   MAP
+================================ */
+
+const map = L.map('map').setView(
+    [22.9734,78.6569],
+    5
+);
+
+L.tileLayer(
+'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+{
+    attribution:'© OpenStreetMap contributors'
+}
+).addTo(map);
+
+
+let markers=[];
+
+
+/* CREATE MARKERS */
+
+function createMarkers(data){
+
+    markers.forEach(marker => map.removeLayer(marker));
+
+    markers=[];
+
+    data.forEach(item=>{
+
+        let icon="📍";
+
+        if(item.type==="medical")
+            icon="🏥";
+
+        if(item.type==="food")
+            icon="🍲";
+
+        if(item.type==="rescue")
+            icon="🚒";
+
+        if(item.type==="relief")
+            icon="🏕️";
+
+        let popup=`
+            <h3>${icon} ${item.name}</h3>
+            <p><b>City:</b> ${item.city}</p>
+            <p><b>State:</b> ${item.state}</p>
+        `;
+
+        if(item.type==="relief"){
+
+            let available =
+                item.capacity-item.occupied;
+
+            popup+=`
+                <p><b>Capacity:</b> ${item.capacity}</p>
+                <p><b>Occupied:</b> ${item.occupied}</p>
+                <p><b>Available:</b> ${available}</p>
+            `;
+
+            if(available<=0){
+
+                popup+=`
+                <p style="color:red">
+                🚨 CAMP FULL
+                </p>`;
+            }
+        }
+
+        popup+=`
+            <p><b>Emergency:</b> ${item.phone}</p>
+            <a href="tel:${item.phone}">
+            📞 Call Emergency
+            </a>
+        `;
+
+        let marker=L.marker(
+            [item.lat,item.lng]
+        )
+        .addTo(map)
+        .bindPopup(popup);
+
+        markers.push(marker);
+
+    });
+
+}
+
+
+/* ================================
+   FILTER MAP
+================================ */
+
+function filterMap(type){
+
+    let filtered =
+        locations.filter(x=>x.type===type);
+
+    createMarkers(filtered);
+
+}
+
+
+function showAll(){
+
+    createMarkers(locations);
+
+}
+
+
+/* ================================
+   COUNTERS
+================================ */
+
+function updateCounters(){
+
+    document.getElementById("medicalCount")
+    .innerText =
+    locations.filter(x=>x.type==="medical").length;
+
+    document.getElementById("foodCount")
+    .innerText =
+    locations.filter(x=>x.type==="food").length;
+
+    document.getElementById("rescueCount")
+    .innerText =
+    locations.filter(x=>x.type==="rescue").length;
+
+    document.getElementById("reliefCount")
+    .innerText =
+    locations.filter(x=>x.type==="relief").length;
+}
+
+
+/* ================================
+   LIST
+================================ */
+
+function showList(type){
+
+    let data=locations;
+
+    if(type!=="all"){
+        data=locations.filter(x=>x.type===type);
+    }
+
+    renderList(data);
+}
+
+
+function renderList(data){
+
+    const list=
+    document.getElementById("locationList");
+
+    list.innerHTML="";
+
+    data.forEach(item=>{
+
+        let icon="📍";
+
+        if(item.type==="medical")
+            icon="🏥";
+
+        if(item.type==="food")
+            icon="🍲";
+
+        if(item.type==="rescue")
+            icon="🚒";
+
+        if(item.type==="relief")
+            icon="🏕️";
+
+        let extra="";
+
+        if(item.type==="relief"){
+
+            let available =
+                item.capacity-item.occupied;
+
+            let percent =
+                Math.round(
+                    item.occupied/item.capacity*100
+                );
+
+            if(available<=0){
+
+                extra=`
+                <span class="status full">
+                    🚨 CAMP FULL
+                </span>
+
+                <p>
+                    ⚠️ This relief camp is full.
+                    Please select another camp.
+                </p>
+                `;
+
+            }else if(percent>=80){
+
+                extra=`
+                <span class="status warning">
+                    ⚠️ ALMOST FULL
+                </span>
+                `;
+
+            }else{
+
+                extra=`
+                <span class="status available">
+                    ✅ SPACE AVAILABLE
+                </span>
+                `;
+            }
+
+            extra+=`
+                <p>
+                    👥 ${item.occupied}
+                    / ${item.capacity} occupied
+                </p>
+            `;
+        }
+
+        list.innerHTML+=`
+
+        <div class="location-card">
+
+            <h3>${icon} ${item.name}</h3>
+
+            <p>
+                📍 ${item.city}, ${item.state}
+            </p>
+
+            <p>
+                🔹 Type:
+                ${item.type.toUpperCase()}
+            </p>
+
+            ${extra}
+
+            <a class="call"
+               href="tel:${item.phone}">
+               📞 Emergency Call
+            </a>
+
+        </div>
+        `;
+
+    });
+
+}
+
+
+/* ================================
+   CAMP FULL NOTICE
+================================ */
+
+function checkFullCamps(){
+
+    const fullCamps =
+        locations.filter(
+            x =>
+            x.type==="relief" &&
+            x.occupied>=x.capacity
+        );
+
+    const notice =
+        document.getElementById("noticeArea");
+
+    if(fullCamps.length>0){
+
+        notice.innerHTML=`
+
+        <div class="notice full-notice">
+
+            🚨 <b>IMPORTANT RELIEF CAMP ALERT</b>
+
+            <br><br>
+
+            ${fullCamps.length}
+            relief camp(s) are currently FULL.
+
+            <br>
+
+            ${fullCamps.map(
+                x=>`🏕️ ${x.name}`
+            ).join("<br>")}
+
+            <br><br>
+
+            ⚠️ Please use another available
+            relief camp.
+
+        </div>
+
+        `;
+
+    }
+
+}
+
+
+/* ================================
+   SEARCH
+================================ */
+
+function searchLocations(){
+
+    const value =
+        document.getElementById("search")
+        .value.toLowerCase();
+
+    const filtered =
+        locations.filter(item=>
+            item.name.toLowerCase().includes(value) ||
+            item.city.toLowerCase().includes(value) ||
+            item.state.toLowerCase().includes(value) ||
+            item.type.toLowerCase().includes(value)
+        );
+
+    renderList(filtered);
+}
+
+
+/* ================================
+   GPS
+================================ */
+
+function getLocation(){
+
+    if(!navigator.geolocation){
+
+        alert(
+            "GPS is not supported by your browser."
+        );
+
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+
+        function(position){
+
+            let lat =
+                position.coords.latitude;
+
+            let lng =
+                position.coords.longitude;
+
+            map.setView(
+                [lat,lng],
+                13
+            );
+
+            L.marker([lat,lng])
+            .addTo(map)
+            .bindPopup(
+                "📍 You are here"
+            )
+            .openPopup();
+
+        },
+
+        function(){
+
+            alert(
+                "Unable to access your location. Please allow GPS permission."
+            );
+
+        }
+
+    );
+
+}
+
+
+/* ================================
+   SOS
+================================ */
+
+function emergencySOS(){
+
+    if(
+        confirm(
+            "🚨 EMERGENCY SOS\n\n" +
+            "Do you want to call India's emergency number 112?"
+        )
+    ){
+
+        window.location.href="tel:112";
+
+    }
+
+}
+
+
+/* ================================
+   START APPLICATION
+================================ */
+
+updateCounters();
+
+showAll();
+
+showList("all");
+
+checkFullCamps();
+
+</script>
+
+</body>
+</html>
